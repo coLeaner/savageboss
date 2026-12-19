@@ -15,6 +15,10 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import avatar from '../assets/photos/profile.jpg';
 import mansaLogo from '../assets/logos/mansastock-dark.webp';
+import gradPortrait from '../assets/photos/graduation/portrait.jpg';
+import gradFriends from '../assets/photos/graduation/friends.jpg';
+import gradFamily from '../assets/photos/graduation/family.jpg';
+import gradCrew from '../assets/photos/graduation/crew.jpg';
 import {
 	asOf,
 	totals,
@@ -71,9 +75,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		<div class="stage" data-stage role="region" aria-roledescription="carousel" aria-label="2026 Wrapped">
 			<!-- Top chrome: one progress bar per slide, then who and controls. -->
 			<div class="chrome">
-				<div class="bars" data-bars aria-hidden="true">
-					{Array.from({ length: 13 }, () => <span><i></i></span>)}
-				</div>
+				<div class="bars" data-bars aria-hidden="true"></div>
 				<div class="who-row">
 					<Image class="mini-avatar" src={avatar} alt="" width={64} widths={[32, 64]} sizes="32px" quality={85} loading="eager" />
 					<p class="who-name">Savage Boss <span>· 2026 Wrapped</span></p>
@@ -88,7 +90,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</div>
 
 			<!-- 1. Intro -->
-			<section class="slide s-intro on" data-slide="intro" data-dur="6" data-tone="#1ed760" aria-label="Slide 1 of 13">
+			<section class="slide s-intro on" data-slide="intro" data-dur="6" data-tone="#1ed760">
 				<div class="blob b1" aria-hidden="true"></div>
 				<div class="blob b2" aria-hidden="true"></div>
 				<div class="blob b3" aria-hidden="true"></div>
@@ -102,7 +104,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 2. Days -->
-			<section class="slide s-days" data-slide="days" data-dur="7" data-tone="#6b3cff" aria-label="Slide 2 of 13">
+			<section class="slide s-days" data-slide="days" data-dur="7" data-tone="#6b3cff">
 				<div class="blob b1" aria-hidden="true"></div>
 				<p class="kicker" data-up>Out of 365 days</p>
 				<p class="lede big-lede" data-up>you showed up and wrote code on</p>
@@ -114,7 +116,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 3. Commits -->
-			<section class="slide s-commits" data-slide="commits" data-dur="7" data-tone="#1ed760" aria-label="Slide 3 of 13">
+			<section class="slide s-commits" data-slide="commits" data-dur="7" data-tone="#1ed760">
 				<div class="chips" data-chips aria-hidden="true">
 					{['add', 'fix', 'merge', 'redesign', 'feat(pos)', 'refactor', 'add', 'fix', 'merge', 'improve', 'feat', 'add', 'merge', 'fix'].map((w) => <span class="chip">{w}</span>)}
 				</div>
@@ -128,7 +130,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 4. Months -->
-			<section class="slide s-months" data-slide="months" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 4 of 13">
+			<section class="slide s-months" data-slide="months" data-dur="8" data-tone="#ff6fb5">
 				<p class="kicker" data-up>Your year, month by month</p>
 				<h2 class="title" data-up>{peakMonth.m === 'Oct' ? 'October' : peakMonth.m} went off.</h2>
 				<p class="lede" data-up>{fmt(peakMonth.n)} commits in one month. BossForm was born and MansaStock got a whole new look.</p>
@@ -145,7 +147,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 5. Streak + calendar -->
-			<section class="slide s-streak" data-slide="streak" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 5 of 13">
+			<section class="slide s-streak" data-slide="streak" data-dur="8" data-tone="#ff6fb5">
 				<p class="kicker" data-up>Longest streak</p>
 				<p class="mega num"><span data-count={totals.streak.days}>{totals.streak.days}</span></p>
 				<p class="lede strong" data-up>days in a row.</p>
@@ -160,7 +162,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 6. Busiest day -->
-			<section class="slide s-busiest" data-slide="busiest" data-dur="7" data-tone="#ffd84d" aria-label="Slide 6 of 13">
+			<section class="slide s-busiest" data-slide="busiest" data-dur="7" data-tone="#ffd84d">
 				<svg class="phone" viewBox="0 0 120 220" aria-hidden="true" data-phone>
 					<rect x="6" y="6" width="108" height="208" rx="22" />
 					<path d="M46 20h28" />
@@ -174,7 +176,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 7. Clock -->
-			<section class="slide s-clock" data-slide="clock" data-dur="8" data-tone="#ff7a3d" aria-label="Slide 7 of 13">
+			<section class="slide s-clock" data-slide="clock" data-dur="8" data-tone="#ff7a3d">
 				<p class="kicker" data-up>When you code</p>
 				<h2 class="title" data-up>Prime time is {hourLabel(peakHour)}.</h2>
 				<svg class="clock" viewBox="0 0 300 300" data-clock role="img" aria-label={`Commits by hour. Busiest hour ${hourLabel(peakHour)}.`}>
@@ -205,7 +207,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 8. Top project reveal -->
-			<section class="slide s-top" data-slide="top" data-dur="9" data-tone="#1ed760" aria-label="Slide 8 of 13">
+			<section class="slide s-top" data-slide="top" data-dur="9" data-tone="#1ed760">
 				<div class="burst" aria-hidden="true" data-burst></div>
 				<p class="kicker tease" data-tease>Your number one project of 2026 is…</p>
 				<div class="reveal" data-reveal>
@@ -219,7 +221,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 9. Top 5 -->
-			<section class="slide s-top5" data-slide="top5" data-dur="8" data-tone="#1ed760" aria-label="Slide 9 of 13">
+			<section class="slide s-top5" data-slide="top5" data-dur="8" data-tone="#1ed760">
 				<p class="kicker" data-up>Your top projects</p>
 				<h2 class="title" data-up>On repeat all year.</h2>
 				<ol class="chart" data-chart>
@@ -234,11 +236,11 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 						</li>
 					))}
 				</ol>
-				<p class="foot" data-up>Plus Social Todo, this site, Habit and Noteme.</p>
+				<p class="foot" data-up>Plus Social Todo, this site, Habit and Noteme. <a class="inline-link" href="/projects">See every project →</a></p>
 			</section>
 
 			<!-- 10. Chapters -->
-			<section class="slide s-chapters" data-slide="chapters" data-dur="15" data-tone="#ecEae4" aria-label="Slide 10 of 13">
+			<section class="slide s-chapters" data-slide="chapters" data-dur="15" data-tone="#ecEae4">
 				<p class="kicker" data-up>The year in chapters</p>
 				<div class="tl-window">
 					<ol class="timeline" data-timeline>
@@ -255,8 +257,28 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 				</div>
 			</section>
 
+			<!-- Graduation -->
+			<section class="slide s-grad" data-slide="grad" data-dur="10" data-tone="#ffd84d">
+				<div class="grad-burst" aria-hidden="true" data-gburst></div>
+				<svg class="cap" viewBox="0 0 120 90" aria-hidden="true" data-cap>
+					<path class="cap-top" d="M60 6 116 30 60 54 4 30Z" />
+					<path class="cap-base" d="M30 42v20c0 8 14 14 30 14s30-6 30-14V42L60 54Z" />
+					<path class="cap-tassel" d="M108 33v28" />
+					<circle class="cap-knot" cx="108" cy="64" r="5" />
+				</svg>
+				<p class="kicker" data-up>November 7, 2026</p>
+				<h2 class="grad-title" data-gtitle>Graduated.</h2>
+				<p class="lede" data-up>BSc Information Technology, BlueCrest University College. Four years, one degree, and a whole lot of shipping on the side.</p>
+				<div class="polaroids" data-polaroids>
+					<figure class="pol p1"><Image src={gradFriends} alt="Abraham in his graduation gown with two friends" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p2"><Image src={gradCrew} alt="Abraham celebrating with a fellow graduate and a friend" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p3"><Image src={gradFamily} alt="Abraham with family after the ceremony" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p4 hero-pol"><Image src={gradPortrait} alt="Black and white graduation portrait of Abraham" width={520} widths={[280, 520]} sizes="50vw" quality={82} /><figcaption>Class of 2026</figcaption></figure>
+				</div>
+			</section>
+
 			<!-- 11. Languages + words -->
-			<section class="slide s-lang" data-slide="lang" data-dur="8" data-tone="#3178c6" aria-label="Slide 11 of 13">
+			<section class="slide s-lang" data-slide="lang" data-dur="8" data-tone="#3178c6">
 				<p class="kicker" data-up>You speak</p>
 				<h2 class="mega name" data-up>TypeScript</h2>
 				<div class="stack" data-stack role="img" aria-label="Languages: TypeScript 57%, JavaScript 35%, PHP 4%, everything else 4%">
@@ -274,7 +296,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 12. Persona -->
-			<section class="slide s-persona" data-slide="persona" data-dur="8" data-tone="#b14bff" aria-label="Slide 12 of 13">
+			<section class="slide s-persona" data-slide="persona" data-dur="8" data-tone="#b14bff">
 				<div class="blob b1" aria-hidden="true"></div>
 				<div class="blob b2" aria-hidden="true"></div>
 				<p class="kicker" data-up>Your builder type</p>
@@ -287,7 +309,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 13. Summary -->
-			<section class="slide s-summary" data-slide="summary" data-dur="0" data-tone="#1ed760" aria-label="Slide 13 of 13">
+			<section class="slide s-summary" data-slide="summary" data-dur="0" data-tone="#1ed760">
 				<div class="card" data-summary>
 					<div class="card-head">
 						<Image class="card-avatar" src={avatar} alt="Abraham A. Sheriff" width={160} widths={[80, 160]} sizes="80px" quality={88} />
@@ -311,9 +333,9 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 				<div class="actions">
 					<button type="button" class="btn primary" data-share>Share</button>
 					<button type="button" class="btn" data-replay>Replay</button>
-					<a class="btn" href="/">Portfolio</a>
+					<a class="btn" href="/projects">All projects</a>
 				</div>
-				<p class="asof">From GitHub, as of {asOf}.</p>
+				<p class="asof">From GitHub, as of {asOf}. <a href="/">Back to the portfolio</a></p>
 			</section>
 
 			<!-- Tap zones sit under the content but over the backgrounds. -->
@@ -427,14 +449,14 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		display: flex;
 		gap: 4px;
 	}
-	.bars span {
+	.bars :global(span) {
 		flex: 1;
 		height: 3px;
 		border-radius: 3px;
 		background: rgba(255, 255, 255, 0.3);
 		overflow: hidden;
 	}
-	.bars i {
+	.bars :global(i) {
 		display: block;
 		height: 100%;
 		background: #fff;
@@ -602,7 +624,8 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		font-weight: 700;
 		opacity: 0.75;
 	}
-	.shapes .sh { position: absolute; z-index: 1; display: block; }
+	.shapes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.shapes .sh { position: absolute; display: block; }
 	.ring { width: 90px; height: 90px; border: 10px solid #ffd84d; border-radius: 50%; top: 18%; right: 12%; }
 	.square { width: 46px; height: 46px; background: #1ed760; top: 70%; right: 18%; border-radius: 8px; }
 	.tri { width: 0; height: 0; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid #ff6fb5; top: 22%; left: 8%; }
@@ -773,7 +796,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		-webkit-mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent);
 		mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent);
 	}
-	.timeline { margin: 0; padding: 1rem 0 40%; list-style: none; display: grid; gap: 0.75rem; }
+	.timeline { margin: 0; padding: 0.8rem 0 1.2rem; list-style: none; display: grid; gap: 0.75rem; }
 	.timeline li {
 		display: grid;
 		grid-template-columns: 3.6rem 1fr;
@@ -788,6 +811,72 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 	.when { font-size: 0.8rem; font-weight: 800; padding-top: 0.15rem; }
 	.timeline b { font-size: 1.05rem; font-weight: 800; }
 	.timeline p { margin: 0.15rem 0 0; font-size: 0.85rem; line-height: 1.35; opacity: 0.8; }
+
+	/* graduation */
+	.s-grad {
+		background: radial-gradient(120% 80% at 50% 0%, #1d2b6b, #0b1030 70%);
+		justify-content: flex-start;
+	}
+	.grad-title {
+		margin: 0.1rem 0 0.4rem;
+		font-size: clamp(3rem, 16vw, 4.4rem);
+		font-weight: 900;
+		line-height: 0.95;
+		letter-spacing: -0.055em;
+		background: linear-gradient(100deg, #ffd84d, #ffb347 60%, #ff7a3d);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.grad-title :global(.ch) { display: inline-block; background: inherit; -webkit-background-clip: text; background-clip: text; }
+	.s-grad .lede { font-size: 0.98rem; max-width: 21rem; }
+	.cap {
+		position: absolute;
+		z-index: 1;
+		top: 5.2rem;
+		right: 1.2rem;
+		width: 5.2rem;
+		transform: rotate(-12deg);
+	}
+	.cap-top { fill: #0b0b0d; stroke: #ffd84d; stroke-width: 2.5; }
+	.cap-base { fill: #15151a; stroke: #ffd84d; stroke-width: 2.5; }
+	.cap-tassel { stroke: #ffd84d; stroke-width: 3; stroke-linecap: round; }
+	.cap-knot { fill: #ffd84d; }
+	.polaroids {
+		position: relative;
+		flex: 1;
+		min-height: 16rem;
+		margin-top: 0.8rem;
+	}
+	.pol {
+		position: absolute;
+		margin: 0;
+		padding: 0.45rem 0.45rem 1.6rem;
+		width: 44%;
+		background: #f6f5f1;
+		border-radius: 4px;
+		box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+	}
+	.pol :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
+	.p1 { left: 0; top: 4%; transform: rotate(-9deg); }
+	.p2 { right: 0; top: 0; transform: rotate(8deg); }
+	.p3 { left: 6%; bottom: 0; transform: rotate(5deg); }
+	.hero-pol { left: 28%; top: 16%; width: 50%; z-index: 3; transform: rotate(-2deg); padding-bottom: 2rem; }
+	.hero-pol :global(img) { aspect-ratio: 1; }
+	.pol figcaption {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.35rem;
+		text-align: center;
+		font-family: var(--font-display, 'Inter Variable');
+		font-size: 0.95rem;
+		color: #222;
+	}
+	.grad-burst { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+	.inline-link { color: inherit; font-weight: 800; white-space: nowrap; }
+	.asof a { color: inherit; }
 
 	/* 11. languages */
 	.s-lang { background: #1c4fa0; }
@@ -889,6 +978,12 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 
 	if (wrap && stage) {
 		const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'));
+		// One progress bar per slide, and every slide labelled "n of total".
+		const barHost = stage.querySelector<HTMLElement>('[data-bars]');
+		slides.forEach((s, k) => {
+			s.setAttribute('aria-label', `Slide ${k + 1} of ${slides.length}`);
+			barHost?.appendChild(document.createElement('span')).appendChild(document.createElement('i'));
+		});
 		const bars = Array.from(stage.querySelectorAll<HTMLElement>('[data-bars] i'));
 		const live = stage.querySelector<HTMLElement>('[data-live]');
 		const pauseBtn = stage.querySelector<HTMLButtonElement>('[data-pause]');
@@ -952,6 +1047,8 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		// Split the two headings that animate letter by letter once, up front.
 		const yearEl = stage.querySelector<HTMLElement>('[data-year]');
 		const yearSplit = yearEl ? new SplitText(yearEl, { type: 'chars', charsClass: 'ch' }) : null;
+		const gradEl = stage.querySelector<HTMLElement>('[data-gtitle]');
+		const gradSplit = gradEl ? new SplitText(gradEl, { type: 'chars', charsClass: 'ch' }) : null;
 		const pnameEl = stage.querySelector<HTMLElement>('[data-pname]');
 		const pnameSplit = pnameEl ? new SplitText(pnameEl, { type: 'chars,words', charsClass: 'ch' }) : null;
 
@@ -1081,17 +1178,43 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 				const win = s.querySelector<HTMLElement>('.tl-window');
 				if (list && win) {
 					const items = $(list, 'li');
-					t.fromTo(items, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: 0.9 }, 0.3);
-					// Scroll the list up as new chapters arrive, so the newest
-					// one is always in view.
 					if (reduced) {
 						// Nothing scrolls by itself, so let the visitor scroll it.
 						win.style.overflowY = 'auto';
-					} else {
-						const travel = Math.max(0, list.scrollHeight - win.clientHeight * 0.75);
-						t.fromTo(list, { y: 0 }, { y: -travel, duration: items.length * 0.9 + 0.5, ease: 'none' }, 1.6);
 					}
+					const STEP = 0.9;
+					items.forEach((item, k) => {
+						const at = 0.3 + k * STEP;
+						t.fromTo(item, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, at);
+						if (reduced) return;
+						// Once a card would fall below the window, slide the list
+						// up just enough to show it at the bottom.
+						const overflow = item.offsetTop + item.offsetHeight + 12 - win.clientHeight;
+						if (overflow > 0) {
+							t.to(list, { y: -overflow, duration: 0.5, ease: 'power2.out' }, at);
+						}
+					});
+					t.set(list, { y: 0 }, 0);
 				}
+				return t;
+			},
+			grad(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s)[0], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+				if (gradSplit) t.fromTo(gradSplit.chars, { yPercent: 110, opacity: 0, rotation: 8 }, { yPercent: 0, opacity: 1, rotation: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.06 }, 0.2);
+				t.fromTo(s.querySelector('[data-cap]'), { y: 260, rotation: -200, opacity: 0 }, { y: 0, rotation: -12, opacity: 1, duration: 1.1, ease: 'power3.out' }, 0.3);
+				t.to(s.querySelector('[data-cap]'), { y: -10, rotation: -4, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 1.4);
+				t.fromTo(ups(s).slice(1), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 0.9);
+				const pols = $(s, '.pol');
+				t.fromTo(pols, { y: 320, opacity: 0, rotation: (k) => [-30, 30, 20, -10][k] ?? 0 }, {
+					y: 0,
+					opacity: 1,
+					rotation: (k) => [-9, 8, 5, -2][k] ?? 0,
+					duration: 0.9,
+					ease: 'back.out(1.3)',
+					stagger: 0.25,
+				}, 1.2);
+				t.call(() => confetti(s.querySelector<HTMLElement>('[data-gburst]')!, 90), [], 2.3);
 				return t;
 			},
 			lang(s) {

@@ -91,8 +91,8 @@ export const chapters: Chapter[] = [
 	{ when: 'Aug', title: 'Habit', line: 'Native UI on both iOS and Android.', tone: '#ff8a5b' },
 	{ when: 'Sep 24', title: 'BossForm', line: 'Forms, events, passes, automations. 118 commits in October alone.', tone: '#8ab4ff' },
 	{ when: 'Oct 4', title: 'BossForm MCP', line: 'So AI agents can build forms too.', tone: '#8ab4ff' },
+	{ when: 'Nov 7', title: 'Graduated', line: 'BSc Information Technology, BlueCrest. Done.', tone: '#ffd84d' },
 	{ when: 'Nov 12', title: 'Weddings Kit', line: 'Guest sites, RSVPs, gifts by MoMo, a Live Hall.', tone: '#ff6fb5' },
-	{ when: 'Nov', title: 'Graduated', line: 'BSc Information Technology, BlueCrest. Done.', tone: '#ffd84d' },
 	{ when: 'Dec 5', title: 'School system', line: 'Students, levels, resits, invoices with QR codes.', tone: '#f5b56b' },
 	{ when: 'Dec 15', title: 'Event Kit', line: 'Weddings Kit grew up: tickets, door sales, events.', tone: '#ff6fb5' },
 ];
