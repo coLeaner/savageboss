@@ -42,7 +42,7 @@ const peakMonth = months.find((m) => m.n === maxMonth)!;
 const maxHour = Math.max(...hours);
 const peakHour = hours.indexOf(maxHour);
 const CLOCK_INNER = 54;
-const CLOCK_LEN = 86;
+const CLOCK_LEN = 72;
 
 const topWeekday = [...weekdays].sort((a, b) => b.n - a.n)[0];
 const weekdayNames: Record<string, string> = {
@@ -442,7 +442,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		inset: 0 0 auto;
 		z-index: 20;
 		padding: calc(0.75rem + env(safe-area-inset-top)) 0.9rem 0.5rem;
-		background: linear-gradient(rgba(0, 0, 0, 0.28), transparent);
+		background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 70%, transparent);
 		pointer-events: none;
 	}
 	.bars {
@@ -534,7 +534,9 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		visibility: visible;
 		transition: opacity 0.4s ease, visibility 0s;
 	}
-	.slide > * { position: relative; z-index: 2; }
+	/* Content sits above the decorations. The decorations are listed out
+	   so this rule never overrides their absolute positioning. */
+	.slide > :not(.blob, .shapes, .chips, .phone, .burst, .tease, .cap, .grad-burst) { position: relative; z-index: 2; }
 
 	.kicker {
 		margin: 0;
@@ -587,7 +589,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		letter-spacing: -0.03em;
 		line-height: 1.1;
 	}
-	.pair span { font-size: 0.8rem; font-weight: 600; opacity: 0.85; }
+	.pair div > span { font-size: 0.8rem; font-weight: 600; opacity: 0.85; }
 
 	.blob {
 		position: absolute;
@@ -626,10 +628,10 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 	}
 	.shapes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 	.shapes .sh { position: absolute; display: block; }
-	.ring { width: 90px; height: 90px; border: 10px solid #ffd84d; border-radius: 50%; top: 18%; right: 12%; }
-	.square { width: 46px; height: 46px; background: #1ed760; top: 70%; right: 18%; border-radius: 8px; }
-	.tri { width: 0; height: 0; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid #ff6fb5; top: 22%; left: 8%; }
-	.dot { width: 20px; height: 20px; background: #fff; border-radius: 50%; bottom: 14%; left: 20%; }
+	.ring { width: 110px; height: 110px; border: 12px solid #ffd84d; border-radius: 50%; top: 16%; right: 10%; }
+	.square { width: 46px; height: 46px; background: #1ed760; top: 33%; right: 42%; border-radius: 8px; }
+	.tri { width: 0; height: 0; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid #ff6fb5; top: 19%; left: 9%; }
+	.dot { width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 31%; left: 24%; }
 
 	/* 2. days */
 	.s-days { background: #5a2df0; }
