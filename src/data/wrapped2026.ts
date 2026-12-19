@@ -17,7 +17,7 @@ export const totals = {
 	newProjects: 11,
 	streak: { days: 31, from: 'Sep 26', to: 'Oct 26' },
 	busiestDay: { date: 'November 17', commits: 32, story: 'the day the Weddings Kit phone app was born' },
-	nightOwlShare: 13, // % of commits after 10 PM
+	nightOwlShare: 13, // % of commits between 10 PM and 5 AM
 	withClaude: 211,
 };
 

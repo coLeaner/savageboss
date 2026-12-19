@@ -102,7 +102,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 2. Days -->
-			<section class="slide s-days" data-slide="days" data-dur="7" data-tone="#6b3cff" aria-label="Slide 2 of 13" aria-hidden="true">
+			<section class="slide s-days" data-slide="days" data-dur="7" data-tone="#6b3cff" aria-label="Slide 2 of 13">
 				<div class="blob b1" aria-hidden="true"></div>
 				<p class="kicker" data-up>Out of 365 days</p>
 				<p class="lede big-lede" data-up>you showed up and wrote code on</p>
@@ -114,7 +114,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 3. Commits -->
-			<section class="slide s-commits" data-slide="commits" data-dur="7" data-tone="#1ed760" aria-label="Slide 3 of 13" aria-hidden="true">
+			<section class="slide s-commits" data-slide="commits" data-dur="7" data-tone="#1ed760" aria-label="Slide 3 of 13">
 				<div class="chips" data-chips aria-hidden="true">
 					{['add', 'fix', 'merge', 'redesign', 'feat(pos)', 'refactor', 'add', 'fix', 'merge', 'improve', 'feat', 'add', 'merge', 'fix'].map((w) => <span class="chip">{w}</span>)}
 				</div>
@@ -128,7 +128,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 4. Months -->
-			<section class="slide s-months" data-slide="months" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 4 of 13" aria-hidden="true">
+			<section class="slide s-months" data-slide="months" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 4 of 13">
 				<p class="kicker" data-up>Your year, month by month</p>
 				<h2 class="title" data-up>{peakMonth.m === 'Oct' ? 'October' : peakMonth.m} went off.</h2>
 				<p class="lede" data-up>{fmt(peakMonth.n)} commits in one month. BossForm was born and MansaStock got a whole new look.</p>
@@ -145,7 +145,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 5. Streak + calendar -->
-			<section class="slide s-streak" data-slide="streak" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 5 of 13" aria-hidden="true">
+			<section class="slide s-streak" data-slide="streak" data-dur="8" data-tone="#ff6fb5" aria-label="Slide 5 of 13">
 				<p class="kicker" data-up>Longest streak</p>
 				<p class="mega num"><span data-count={totals.streak.days}>{totals.streak.days}</span></p>
 				<p class="lede strong" data-up>days in a row.</p>
@@ -160,7 +160,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 6. Busiest day -->
-			<section class="slide s-busiest" data-slide="busiest" data-dur="7" data-tone="#ffd84d" aria-label="Slide 6 of 13" aria-hidden="true">
+			<section class="slide s-busiest" data-slide="busiest" data-dur="7" data-tone="#ffd84d" aria-label="Slide 6 of 13">
 				<svg class="phone" viewBox="0 0 120 220" aria-hidden="true" data-phone>
 					<rect x="6" y="6" width="108" height="208" rx="22" />
 					<path d="M46 20h28" />
@@ -174,7 +174,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 7. Clock -->
-			<section class="slide s-clock" data-slide="clock" data-dur="8" data-tone="#ff7a3d" aria-label="Slide 7 of 13" aria-hidden="true">
+			<section class="slide s-clock" data-slide="clock" data-dur="8" data-tone="#ff7a3d" aria-label="Slide 7 of 13">
 				<p class="kicker" data-up>When you code</p>
 				<h2 class="title" data-up>Prime time is {hourLabel(peakHour)}.</h2>
 				<svg class="clock" viewBox="0 0 300 300" data-clock role="img" aria-label={`Commits by hour. Busiest hour ${hourLabel(peakHour)}.`}>
@@ -200,12 +200,12 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 				</svg>
 				<div class="pair" data-up>
 					<div><b>{weekdayNames[topWeekday.d]}</b><span>your busiest weekday</span></div>
-					<div><b><span data-count={totals.nightOwlShare}>{totals.nightOwlShare}</span>%</b><span>after 10 PM</span></div>
+					<div><b><span data-count={totals.nightOwlShare}>{totals.nightOwlShare}</span>%</b><span>between 10 PM and 5 AM</span></div>
 				</div>
 			</section>
 
 			<!-- 8. Top project reveal -->
-			<section class="slide s-top" data-slide="top" data-dur="9" data-tone="#1ed760" aria-label="Slide 8 of 13" aria-hidden="true">
+			<section class="slide s-top" data-slide="top" data-dur="9" data-tone="#1ed760" aria-label="Slide 8 of 13">
 				<div class="burst" aria-hidden="true" data-burst></div>
 				<p class="kicker tease" data-tease>Your number one project of 2026 is…</p>
 				<div class="reveal" data-reveal>
@@ -219,7 +219,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 9. Top 5 -->
-			<section class="slide s-top5" data-slide="top5" data-dur="8" data-tone="#1ed760" aria-label="Slide 9 of 13" aria-hidden="true">
+			<section class="slide s-top5" data-slide="top5" data-dur="8" data-tone="#1ed760" aria-label="Slide 9 of 13">
 				<p class="kicker" data-up>Your top projects</p>
 				<h2 class="title" data-up>On repeat all year.</h2>
 				<ol class="chart" data-chart>
@@ -238,7 +238,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 10. Chapters -->
-			<section class="slide s-chapters" data-slide="chapters" data-dur="15" data-tone="#ecEae4" aria-label="Slide 10 of 13" aria-hidden="true">
+			<section class="slide s-chapters" data-slide="chapters" data-dur="15" data-tone="#ecEae4" aria-label="Slide 10 of 13">
 				<p class="kicker" data-up>The year in chapters</p>
 				<div class="tl-window">
 					<ol class="timeline" data-timeline>
@@ -256,7 +256,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 11. Languages + words -->
-			<section class="slide s-lang" data-slide="lang" data-dur="8" data-tone="#3178c6" aria-label="Slide 11 of 13" aria-hidden="true">
+			<section class="slide s-lang" data-slide="lang" data-dur="8" data-tone="#3178c6" aria-label="Slide 11 of 13">
 				<p class="kicker" data-up>You speak</p>
 				<h2 class="mega name" data-up>TypeScript</h2>
 				<div class="stack" data-stack role="img" aria-label="Languages: TypeScript 57%, JavaScript 35%, PHP 4%, everything else 4%">
@@ -274,7 +274,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 12. Persona -->
-			<section class="slide s-persona" data-slide="persona" data-dur="8" data-tone="#b14bff" aria-label="Slide 12 of 13" aria-hidden="true">
+			<section class="slide s-persona" data-slide="persona" data-dur="8" data-tone="#b14bff" aria-label="Slide 12 of 13">
 				<div class="blob b1" aria-hidden="true"></div>
 				<div class="blob b2" aria-hidden="true"></div>
 				<p class="kicker" data-up>Your builder type</p>
@@ -287,7 +287,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			</section>
 
 			<!-- 13. Summary -->
-			<section class="slide s-summary" data-slide="summary" data-dur="0" data-tone="#1ed760" aria-label="Slide 13 of 13" aria-hidden="true">
+			<section class="slide s-summary" data-slide="summary" data-dur="0" data-tone="#1ed760" aria-label="Slide 13 of 13">
 				<div class="card" data-summary>
 					<div class="card-head">
 						<Image class="card-avatar" src={avatar} alt="Abraham A. Sheriff" width={160} widths={[80, 160]} sizes="80px" quality={88} />
@@ -328,9 +328,38 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 	body:has([data-wrap]) #theme-toggle {
 		display: none;
 	}
-	body:has([data-wrap]) {
+	html.js body:has([data-wrap]) {
 		overflow: hidden;
 		overscroll-behavior: none;
+	}
+
+	/* Without JavaScript there is nothing to play the story, so lay every
+	   slide out one after another and let the page scroll. */
+	html:not(.js) [data-wrap] {
+		position: static !important;
+		display: block !important;
+	}
+	html:not(.js) [data-stage] {
+		height: auto !important;
+		margin: 0 auto;
+		overflow: visible !important;
+		border-radius: 0 !important;
+	}
+	html:not(.js) [data-stage] .chrome {
+		position: sticky !important;
+	}
+	html:not(.js) [data-stage] [data-bars],
+	html:not(.js) [data-stage] [data-pause] {
+		display: none !important;
+	}
+	html:not(.js) [data-stage] [data-slide] {
+		position: relative !important;
+		min-height: 100vh;
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
+	html:not(.js) [data-stage] .tl-window {
+		overflow: visible !important;
 	}
 </style>
 
@@ -793,7 +822,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 	.persona-card p { margin: 0; font-size: 0.95rem; font-weight: 500; }
 
 	/* 13. summary */
-	.s-summary { background: #121214; align-items: center; gap: 1rem; }
+	.s-summary { background: #121214; align-items: center; gap: 1rem; justify-content: safe center; overflow-y: auto; }
 	.card {
 		width: 100%;
 		padding: 1.3rem;
@@ -1055,8 +1084,13 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 					t.fromTo(items, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: 0.9 }, 0.3);
 					// Scroll the list up as new chapters arrive, so the newest
 					// one is always in view.
-					const travel = Math.max(0, list.scrollHeight - win.clientHeight * 0.75);
-					t.fromTo(list, { y: 0 }, { y: -travel, duration: items.length * 0.9 + 0.5, ease: 'none' }, 1.6);
+					if (reduced) {
+						// Nothing scrolls by itself, so let the visitor scroll it.
+						win.style.overflowY = 'auto';
+					} else {
+						const travel = Math.max(0, list.scrollHeight - win.clientHeight * 0.75);
+						t.fromTo(list, { y: 0 }, { y: -travel, duration: items.length * 0.9 + 0.5, ease: 'none' }, 1.6);
+					}
 				}
 				return t;
 			},
@@ -1160,6 +1194,9 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 
 		stage.addEventListener('pointerdown', (e) => {
 			if ((e.target as HTMLElement).closest('a, button')) return;
+			// Keep getting the release even if the pointer leaves the stage
+			// while held, so a hold never leaves the story stuck on pause.
+			stage.setPointerCapture(e.pointerId);
 			downAt = performance.now();
 			downX = e.clientX;
 			downY = e.clientY;
