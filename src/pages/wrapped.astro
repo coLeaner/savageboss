@@ -1233,15 +1233,19 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 			else next();
 		});
 
-		stage.addEventListener('pointercancel', () => {
+		// A cancelled press, or capture lost without a release, ends the hold
+		// the same way. pointerup clears `held` first, so this is a no-op then.
+		const endHold = () => {
 			clearTimeout(holdTimer);
 			downAt = 0;
 			if (held && !paused) {
-				tl?.resume();
+				if (!reduced) tl?.resume();
 				progress?.resume();
 			}
 			held = false;
-		});
+		};
+		stage.addEventListener('pointercancel', endHold);
+		stage.addEventListener('lostpointercapture', endHold);
 
 		window.addEventListener('keydown', (e) => {
 			if (e.key === 'ArrowRight') next();
