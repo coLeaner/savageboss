@@ -1,0 +1,1573 @@
+---
+/**
+ * 2026 Wrapped — Abraham's year in code, told as a stack of story slides.
+ *
+ * Tap the right side (or press →) to move on, the left side (or ←) to go
+ * back, and press and hold anywhere to pause. Each slide also moves on by
+ * itself when its progress bar fills. Every number comes from
+ * src/data/wrapped2026.ts, which is a snapshot, not a live feed.
+ *
+ * The final values are written into the HTML, so with no JavaScript or with
+ * reduced motion turned on, every slide still reads correctly; the script
+ * only adds the counting, growing and flying.
+ */
+import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import avatar from '../assets/photos/profile.jpg';
+import mansaLogo from '../assets/logos/mansastock-dark.webp';
+import gradPortrait from '../assets/photos/graduation/portrait.jpg';
+import gradFriends from '../assets/photos/graduation/friends.jpg';
+import gradFamily from '../assets/photos/graduation/family.jpg';
+import gradCrew from '../assets/photos/graduation/crew.jpg';
+import {
+	asOf,
+	totals,
+	months,
+	hours,
+	weekdays,
+	topProjects,
+	mansaShipped,
+	chapters,
+	languages,
+	words,
+	daily,
+} from '../data/wrapped2026';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+
+const maxMonth = Math.max(...months.map((m) => m.n));
+const peakMonth = months.find((m) => m.n === maxMonth)!;
+
+const maxHour = Math.max(...hours);
+const peakHour = hours.indexOf(maxHour);
+const CLOCK_INNER = 54;
+const CLOCK_LEN = 72;
+
+const topWeekday = [...weekdays].sort((a, b) => b.n - a.n)[0];
+const weekdayNames: Record<string, string> = {
+	Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday',
+	Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday',
+};
+
+const maxTop = topProjects[0].commits;
+
+// Calendar: Jan 1, 2026 was a Thursday, so the first column starts with
+// four empty Sunday–Wednesday slots.
+const LEAD = new Date(Date.UTC(2026, 0, 1)).getUTCDay();
+const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : n < 15 ? 3 : 4);
+// Day-of-year index of the longest streak (Sep 26 → Oct 26).
+const dayIndex = (m: number, d: number) =>
+	Math.round((Date.UTC(2026, m, d) - Date.UTC(2026, 0, 1)) / 86_400_000);
+const streakStart = dayIndex(8, 26);
+const streakEnd = dayIndex(9, 26);
+
+const maxWord = Math.max(...words.map((w) => w.n));
+
+const title = '2026 Wrapped — Abraham A. Sheriff';
+const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, one very busy year. Abraham A. Sheriff's 2026 in code.`;
+---
+
+<Layout title={title} description={description}>
+	<div class="wrap" data-wrap style="--tone: #1ed760">
+		<div class="ambient" aria-hidden="true"></div>
+
+		<div class="stage" data-stage role="region" aria-roledescription="carousel" aria-label="2026 Wrapped">
+			<!-- Top chrome: one progress bar per slide, then who and controls. -->
+			<div class="chrome">
+				<div class="bars" data-bars aria-hidden="true"></div>
+				<div class="who-row">
+					<Image class="mini-avatar" src={avatar} alt="" width={64} widths={[32, 64]} sizes="32px" quality={85} loading="eager" />
+					<p class="who-name">Savage Boss <span>· 2026 Wrapped</span></p>
+					<button class="icon-btn" type="button" data-pause aria-label="Pause" title="Pause (space)">
+						<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+						<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" /></svg>
+					</button>
+					<a class="icon-btn" href="/" aria-label="Back to the portfolio" title="Back to the portfolio">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+					</a>
+				</div>
+			</div>
+
+			<!-- 1. Intro -->
+			<section class="slide solo s-intro on" data-slide="intro" data-dur="6" data-tone="#1ed760">
+				<div class="blob b1" aria-hidden="true"></div>
+				<div class="blob b2" aria-hidden="true"></div>
+				<div class="blob b3" aria-hidden="true"></div>
+				<div class="shapes" aria-hidden="true">
+					<span class="sh ring"></span><span class="sh square"></span><span class="sh tri"></span><span class="sh dot"></span>
+				</div>
+				<p class="kicker" data-up>Abraham A. Sheriff presents</p>
+				<h1 class="mega year" data-year>2026</h1>
+				<p class="lede" data-up>The year Boss stopped planning and started shipping.</p>
+				<p class="hint" data-up data-hint>Tap to start <span aria-hidden="true">→</span></p>
+			</section>
+
+			<!-- 2. Days -->
+			<section class="slide s-days" data-slide="days" data-dur="7" data-tone="#6b3cff">
+				<div class="blob b1" aria-hidden="true"></div>
+				<p class="kicker" data-up>Out of 365 days</p>
+				<p class="lede big-lede" data-up>you showed up and wrote code on</p>
+				<p class="mega num"><span data-count={totals.activeDays}>{totals.activeDays}</span></p>
+				<p class="lede" data-up>days. That's roughly one day in two, while finishing a degree.</p>
+				<div class="dots vis" data-dots aria-hidden="true">
+					{daily.map((n) => <i class={n > 0 ? 'lit' : ''}></i>)}
+				</div>
+			</section>
+
+			<!-- 3. Commits -->
+			<section class="slide solo s-commits" data-slide="commits" data-dur="7" data-tone="#1ed760">
+				<div class="chips" data-chips aria-hidden="true">
+					{['add', 'fix', 'merge', 'redesign', 'feat(pos)', 'refactor', 'add', 'fix', 'merge', 'improve', 'feat', 'add', 'merge', 'fix'].map((w) => <span class="chip">{w}</span>)}
+				</div>
+				<p class="kicker" data-up>Those days added up to</p>
+				<p class="mega num"><span data-count={totals.commits}>{fmt(totals.commits)}</span></p>
+				<p class="lede strong" data-up>commits.</p>
+				<div class="pair" data-up>
+					<div><b data-count={totals.prsMerged}>{totals.prsMerged}</b><span>pull requests merged</span></div>
+					<div><b data-count={totals.projects}>{totals.projects}</b><span>projects touched</span></div>
+				</div>
+			</section>
+
+			<!-- 4. Months -->
+			<section class="slide s-months" data-slide="months" data-dur="8" data-tone="#ff6fb5">
+				<p class="kicker" data-up>Your year, month by month</p>
+				<h2 class="title" data-up>{peakMonth.m === 'Oct' ? 'October' : peakMonth.m} went off.</h2>
+				<p class="lede" data-up>{fmt(peakMonth.n)} commits in one month. BossForm was born and MansaStock got a whole new look.</p>
+				<div class="months vis" data-months>
+					{months.map((m) => (
+						<div class:list={['mcol', { peak: m.n === maxMonth }]}>
+							<span class="mval">{m.n}</span>
+							<span class="mbar" style={`--h:${Math.max(3, (m.n / maxMonth) * 100)}%`}></span>
+							<span class="mlab">{m.m.charAt(0)}</span>
+						</div>
+					))}
+				</div>
+				<p class="foot" data-up>A quiet start, then July lit the fuse.</p>
+			</section>
+
+			<!-- 5. Streak + calendar -->
+			<section class="slide s-streak" data-slide="streak" data-dur="8" data-tone="#ff6fb5">
+				<p class="kicker" data-up>Longest streak</p>
+				<p class="mega num"><span data-count={totals.streak.days}>{totals.streak.days}</span></p>
+				<p class="lede strong" data-up>days in a row.</p>
+				<p class="lede" data-up>{totals.streak.from} to {totals.streak.to}. Not one day off. BossForm went from nothing to a real product in that run.</p>
+				<div class="vis heat-wrap">
+				<div class="heat" data-heat aria-hidden="true">
+					{Array.from({ length: LEAD }, () => <i class="pad"></i>)}
+					{daily.map((n, k) => (
+						<i class:list={[`l${level(n)}`, { run: k >= streakStart && k <= streakEnd }]}></i>
+					))}
+				</div>
+				<div class="heat-legend" data-up aria-hidden="true"><span>Jan</span><span>Dec</span></div>
+				</div>
+			</section>
+
+			<!-- 6. Busiest day -->
+			<section class="slide solo s-busiest" data-slide="busiest" data-dur="7" data-tone="#ffd84d">
+				<svg class="phone" viewBox="0 0 120 220" aria-hidden="true" data-phone>
+					<rect x="6" y="6" width="108" height="208" rx="22" />
+					<path d="M46 20h28" />
+					<path d="M26 60h68M26 82h48M26 104h60M26 150h68M26 172h40" />
+				</svg>
+				<p class="kicker" data-up>Your biggest day</p>
+				<h2 class="title slam" data-slam>{totals.busiestDay.date}</h2>
+				<p class="mega num"><span data-count={totals.busiestDay.commits}>{totals.busiestDay.commits}</span></p>
+				<p class="lede strong" data-up>commits in one day.</p>
+				<p class="lede" data-up>That was {totals.busiestDay.story}: welcome screen, guest pages, RSVPs, gifts and an Android build, all in one day.</p>
+			</section>
+
+			<!-- 7. Clock -->
+			<section class="slide s-clock" data-slide="clock" data-dur="8" data-tone="#ff7a3d">
+				<p class="kicker" data-up>When you code</p>
+				<h2 class="title" data-up>Prime time is {hourLabel(peakHour)}.</h2>
+				<svg class="clock vis" viewBox="-40 0 380 300" data-clock role="img" aria-label={`Commits by hour. Busiest hour ${hourLabel(peakHour)}.`}>
+					<circle class="face" cx="150" cy="150" r={CLOCK_INNER - 8} />
+					{hours.map((n, h) => (
+						<g transform={`translate(150 150) rotate(${h * 15})`}>
+							<rect
+								class:list={['hbar', { peak: h === peakHour, night: h >= 22 || h < 5 }]}
+								x="-4.5"
+								y={-(CLOCK_INNER + Math.max(4, (n / maxHour) * CLOCK_LEN))}
+								width="9"
+								height={Math.max(4, (n / maxHour) * CLOCK_LEN)}
+								rx="4.5"
+							/>
+						</g>
+					))}
+					<text x="150" y="20" text-anchor="middle">12 AM</text>
+					<text x="336" y="154" text-anchor="end">6 AM</text>
+					<text x="150" y="292" text-anchor="middle">12 PM</text>
+					<text x="-36" y="154" text-anchor="start">6 PM</text>
+					<text class="center" x="150" y="146" text-anchor="middle">{hourLabel(peakHour)}</text>
+					<text class="center-sub" x="150" y="166" text-anchor="middle">peak</text>
+				</svg>
+				<div class="pair" data-up>
+					<div><b>{weekdayNames[topWeekday.d]}</b><span>your busiest weekday</span></div>
+					<div><b><span data-count={totals.nightOwlShare}>{totals.nightOwlShare}</span>%</b><span>between 10 PM and 5 AM</span></div>
+				</div>
+			</section>
+
+			<!-- 8. Top project reveal -->
+			<section class="slide solo s-top" data-slide="top" data-dur="9" data-tone="#1ed760">
+				<div class="burst" aria-hidden="true" data-burst></div>
+				<p class="kicker tease" data-tease>Your number one project of 2026 is…</p>
+				<div class="reveal" data-reveal>
+					<Image class="top-logo" src={mansaLogo} alt="" width={160} widths={[96, 160]} sizes="96px" />
+					<h2 class="mega name">MansaStock</h2>
+					<p class="lede strong"><span data-count={topProjects[0].commits}>{topProjects[0].commits}</span> commits, more than everything else put together.</p>
+					<ul class="tags" data-tags>
+						{mansaShipped.map((t) => <li>{t}</li>)}
+					</ul>
+				</div>
+			</section>
+
+			<!-- 9. Top 5 -->
+			<section class="slide s-top5" data-slide="top5" data-dur="8" data-tone="#1ed760">
+				<p class="kicker" data-up>Your top projects</p>
+				<h2 class="title" data-up>On repeat all year.</h2>
+				<ol class="chart vis" data-chart>
+					{topProjects.map((p, k) => (
+						<li style={`--c:${p.color}; --w:${Math.max(6, (p.commits / maxTop) * 100)}%`}>
+							<span class="rank">{k + 1}</span>
+							<div class="row-main">
+								<div class="row-top"><b>{p.name}</b><span>{fmt(p.commits)}</span></div>
+								<div class="track"><span class="fill"></span></div>
+								<small>{p.note}</small>
+							</div>
+						</li>
+					))}
+				</ol>
+				<p class="foot" data-up>Plus Social Todo, this site, Habit and Noteme. <a class="inline-link" href="/projects">See every project →</a></p>
+			</section>
+
+			<!-- 10. Chapters -->
+			<section class="slide s-chapters" data-slide="chapters" data-dur="15" data-tone="#ecEae4">
+				<p class="kicker" data-up>The year in chapters</p>
+				<h2 class="title desk-only" data-up>Twelve chapters. One year.</h2>
+				<p class="lede desk-only" data-up>From a 1:38 AM commit on New Year's Day to a graduation and three new products in the last two months.</p>
+				<div class="tl-window vis">
+					<ol class="timeline" data-timeline>
+						{chapters.map((c) => (
+							<li style={`--t:${c.tone}`}>
+								<span class="when">{c.when}</span>
+								<div>
+									<b>{c.title}</b>
+									<p>{c.line}</p>
+								</div>
+							</li>
+						))}
+					</ol>
+				</div>
+			</section>
+
+			<!-- Graduation -->
+			<section class="slide s-grad" data-slide="grad" data-dur="10" data-tone="#ffd84d">
+				<div class="grad-burst" aria-hidden="true" data-gburst></div>
+				<svg class="cap" viewBox="0 0 120 90" aria-hidden="true" data-cap>
+					<path class="cap-top" d="M60 6 116 30 60 54 4 30Z" />
+					<path class="cap-base" d="M30 42v20c0 8 14 14 30 14s30-6 30-14V42L60 54Z" />
+					<path class="cap-tassel" d="M108 33v28" />
+					<circle class="cap-knot" cx="108" cy="64" r="5" />
+				</svg>
+				<p class="kicker" data-up>November 7, 2026</p>
+				<h2 class="grad-title" data-gtitle>Graduated.</h2>
+				<p class="lede" data-up>BSc Information Technology, BlueCrest University College. Four years, one degree, and a whole lot of shipping on the side.</p>
+				<div class="polaroids vis" data-polaroids>
+					<figure class="pol p1"><Image src={gradFriends} alt="Abraham in his graduation gown with two friends" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p2"><Image src={gradCrew} alt="Abraham celebrating with a fellow graduate and a friend" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p3"><Image src={gradFamily} alt="Abraham with family after the ceremony" width={420} widths={[240, 420]} sizes="40vw" quality={80} /></figure>
+					<figure class="pol p4 hero-pol"><Image src={gradPortrait} alt="Black and white graduation portrait of Abraham" width={520} widths={[280, 520]} sizes="50vw" quality={82} /><figcaption>Class of 2026</figcaption></figure>
+				</div>
+			</section>
+
+			<!-- 11. Languages + words -->
+			<section class="slide s-lang" data-slide="lang" data-dur="8" data-tone="#3178c6">
+				<p class="kicker" data-up>You speak</p>
+				<h2 class="mega name" data-up>TypeScript</h2>
+				<div class="stack" data-stack role="img" aria-label="Languages: TypeScript 57%, JavaScript 35%, PHP 4%, everything else 4%">
+					{languages.map((l) => <span style={`--p:${l.pct}%; --c:${l.color}`}></span>)}
+				</div>
+				<ul class="legend" data-up>
+					{languages.map((l) => <li style={`--c:${l.color}`}><i></i>{l.name} <b>{l.pct}%</b></li>)}
+				</ul>
+				<div class="vis lang-words">
+				<p class="kicker gap" data-up>Your favourite words in a commit message</p>
+				<ul class="words" data-words>
+					{words.map((w) => (
+						<li style={`--s:${0.55 + (w.n / maxWord) * 0.75}`}><span>{w.w}</span><small>{w.n}</small></li>
+					))}
+				</ul>
+				</div>
+			</section>
+
+			<!-- 12. Persona -->
+			<section class="slide s-persona" data-slide="persona" data-dur="8" data-tone="#b14bff">
+				<div class="blob b1" aria-hidden="true"></div>
+				<div class="blob b2" aria-hidden="true"></div>
+				<p class="kicker" data-up>Your builder type</p>
+				<h2 class="title desk-only" data-up>You start fast and you finish.</h2>
+				<div class="persona-card vis" data-card>
+					<span class="badge">2026</span>
+					<h2 class="persona-name" data-pname>The Sunset Shipper</h2>
+					<p>Most of your code lands between 11 AM and 7 PM and peaks at 6 PM, right before the Monrovia sun goes down. You start things fast, you finish them, then you start three more.</p>
+				</div>
+				<p class="lede" data-up>And you had a pair programmer: <b><span data-count={totals.withClaude}>{totals.withClaude}</span> commits</b> were written with Claude.</p>
+			</section>
+
+			<!-- 13. Summary -->
+			<section class="slide solo s-summary" data-slide="summary" data-dur="0" data-tone="#1ed760">
+				<div class="card" data-summary>
+					<div class="card-head">
+						<Image class="card-avatar" src={avatar} alt="Abraham A. Sheriff" width={160} widths={[80, 160]} sizes="80px" quality={88} />
+						<div>
+							<p class="card-kicker">2026 Wrapped</p>
+							<p class="card-name">Abraham A. Sheriff</p>
+						</div>
+					</div>
+					<dl class="grid">
+						<div><dt>Top project</dt><dd>MansaStock</dd></div>
+						<div><dt>Commits</dt><dd>{fmt(totals.commits)}</dd></div>
+						<div><dt>Days coding</dt><dd>{totals.activeDays}</dd></div>
+						<div><dt>Longest streak</dt><dd>{totals.streak.days} days</dd></div>
+						<div><dt>Prime time</dt><dd>{hourLabel(peakHour)}</dd></div>
+						<div><dt>Top language</dt><dd>TypeScript</dd></div>
+						<div><dt>PRs merged</dt><dd>{totals.prsMerged}</dd></div>
+						<div><dt>New projects</dt><dd>{totals.newProjects}</dd></div>
+					</dl>
+					<p class="card-foot">savageboss.vercel.app/wrapped</p>
+				</div>
+				<div class="actions">
+					<button type="button" class="btn primary" data-share>Share</button>
+					<button type="button" class="btn" data-replay>Replay</button>
+					<a class="btn" href="/projects">All projects</a>
+				</div>
+				<p class="asof">From GitHub, as of {asOf}. <a href="/">Back to the portfolio</a></p>
+			</section>
+
+			<!-- Tap zones sit under the content but over the backgrounds. -->
+			<p class="sr-only" aria-live="polite" data-live></p>
+		</div>
+	</div>
+</Layout>
+
+<style is:global>
+	/* This page is its own full-screen show: hide the portfolio's floating
+	   theme button while it runs. Scoped by :has() so the home page keeps it. */
+	body:has([data-wrap]) #theme-toggle {
+		display: none;
+	}
+	html.js body:has([data-wrap]) {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+
+	/* Without JavaScript there is nothing to play the story, so lay every
+	   slide out one after another and let the page scroll. */
+	html:not(.js) [data-wrap] {
+		position: static !important;
+		display: block !important;
+	}
+	html:not(.js) [data-stage] {
+		height: auto !important;
+		margin: 0 auto;
+		overflow: visible !important;
+		border-radius: 0 !important;
+	}
+	html:not(.js) [data-stage] .chrome {
+		position: sticky !important;
+	}
+	html:not(.js) [data-stage] [data-bars],
+	html:not(.js) [data-stage] [data-pause] {
+		display: none !important;
+	}
+	html:not(.js) [data-stage] [data-slide] {
+		position: relative !important;
+		min-height: 100vh;
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
+	html:not(.js) [data-stage] .tl-window {
+		overflow: visible !important;
+	}
+</style>
+
+<style>
+	.wrap {
+		--ink: #0b0b0d;
+		position: fixed;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: #08080a;
+		color: #fff;
+		font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
+		letter-spacing: -0.01em;
+		line-height: 1.35;
+		overflow: hidden;
+		user-select: none;
+		-webkit-user-select: none;
+		/* Press-and-hold pauses the story, so a long press must not open
+		   the phone's image or link menu instead. */
+		-webkit-touch-callout: none;
+	}
+	.wrap img {
+		pointer-events: none;
+		-webkit-user-drag: none;
+	}
+
+	.ambient {
+		position: absolute;
+		inset: -20%;
+		background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tone) 45%, transparent), transparent 55%);
+		filter: blur(40px);
+		opacity: 0.55;
+		transition: background 0.8s ease;
+		pointer-events: none;
+	}
+
+	.stage {
+		position: relative;
+		width: min(100vw, 460px);
+		height: 100dvh;
+		overflow: hidden;
+		touch-action: pan-y;
+		cursor: pointer;
+	}
+
+	@media (min-width: 640px) and (min-height: 640px) {
+		.stage {
+			height: min(calc(100dvh - 48px), 900px);
+			border-radius: 28px;
+			box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+		}
+	}
+
+	/* ---------- chrome ---------- */
+	.chrome {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 20;
+		padding: calc(0.75rem + env(safe-area-inset-top)) 0.9rem 0.5rem;
+		background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 70%, transparent);
+		pointer-events: none;
+	}
+	.bars {
+		display: flex;
+		gap: 4px;
+	}
+	.bars :global(span) {
+		flex: 1;
+		height: 3px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.3);
+		overflow: hidden;
+	}
+	.bars :global(i) {
+		display: block;
+		height: 100%;
+		background: #fff;
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+	.who-row {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		margin-top: 0.7rem;
+	}
+	.mini-avatar {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 1.5px solid rgba(255, 255, 255, 0.7);
+	}
+	.who-name {
+		flex: 1;
+		margin: 0;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: #fff;
+		text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+	}
+	.who-name span {
+		font-weight: 500;
+		opacity: 0.8;
+	}
+	.icon-btn {
+		pointer-events: auto;
+		width: 2.25rem;
+		height: 2.25rem;
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.25);
+		color: #fff;
+		cursor: pointer;
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
+	.icon-btn svg {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.icon-btn .i-play { display: none; fill: currentColor; }
+	.wrap.paused .icon-btn .i-pause { display: none; }
+	.wrap.paused .icon-btn .i-play { display: block; }
+
+	/* ---------- slides ---------- */
+	.slide {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.35rem;
+		padding: calc(5.4rem + env(safe-area-inset-top)) 1.6rem calc(2rem + env(safe-area-inset-bottom));
+		overflow: hidden;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+	}
+	.slide.on {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity 0.4s ease, visibility 0s;
+	}
+	/* Content sits above the decorations. The decorations are listed out
+	   so this rule never overrides their absolute positioning. */
+	.slide > :not(.blob, .shapes, .chips, .phone, .burst, .tease, .cap, .grad-burst) { position: relative; z-index: 2; }
+
+	.kicker {
+		margin: 0;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		opacity: 0.85;
+	}
+	.lede {
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 500;
+		max-width: 24rem;
+	}
+	.lede.strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+	.big-lede { font-size: 1.35rem; font-weight: 700; }
+	.title {
+		margin: 0.2rem 0 0.3rem;
+		font-size: clamp(2rem, 9vw, 2.6rem);
+		font-weight: 900;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+	.mega {
+		margin: 0;
+		font-weight: 900;
+		line-height: 0.9;
+		letter-spacing: -0.06em;
+		font-variant-numeric: tabular-nums;
+	}
+	.num { font-size: clamp(5.5rem, 30vw, 8.5rem); }
+	.foot { margin: 0.8rem 0 0; font-size: 0.9rem; opacity: 0.85; }
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		margin-top: 1.2rem;
+	}
+	.pair div {
+		padding: 0.8rem 0.9rem;
+		border-radius: 16px;
+		background: rgba(0, 0, 0, 0.14);
+	}
+	.pair b {
+		display: block;
+		font-size: 1.6rem;
+		font-weight: 900;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+	.pair div > span { font-size: 0.8rem; font-weight: 600; opacity: 0.85; }
+
+	.blob {
+		position: absolute;
+		z-index: 0;
+		border-radius: 50%;
+		filter: blur(36px);
+		opacity: 0.85;
+		animation: float 11s ease-in-out infinite alternate;
+		pointer-events: none;
+	}
+	@keyframes float {
+		from { transform: translate(0, 0) scale(1); }
+		to { transform: translate(30px, -40px) scale(1.15); }
+	}
+
+	/* 1. intro */
+	.s-intro { background: #0b0b0d; text-align: left; }
+	.s-intro .b1 { width: 280px; height: 280px; background: #1ed760; top: -60px; right: -90px; }
+	.s-intro .b2 { width: 240px; height: 240px; background: #ff6fb5; bottom: 40px; left: -100px; animation-delay: -4s; }
+	.s-intro .b3 { width: 180px; height: 180px; background: #6b3cff; bottom: -40px; right: -40px; animation-delay: -7s; }
+	.year {
+		font-size: clamp(6.5rem, 34vw, 10rem);
+		background: linear-gradient(100deg, #1ed760, #ffd84d 45%, #ff6fb5);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		margin: 0.2rem 0 0.6rem;
+	}
+	.year :global(.ch) { display: inline-block; background: inherit; -webkit-background-clip: text; background-clip: text; }
+	.s-intro .lede { font-size: 1.35rem; font-weight: 700; max-width: 18rem; }
+	.hint {
+		margin: 2.2rem 0 0;
+		font-size: 0.85rem;
+		font-weight: 700;
+		opacity: 0.75;
+	}
+	.shapes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.shapes .sh { position: absolute; display: block; }
+	.ring { width: 110px; height: 110px; border: 12px solid #ffd84d; border-radius: 50%; top: 16%; right: 10%; }
+	.square { width: 46px; height: 46px; background: #1ed760; top: 33%; right: 42%; border-radius: 8px; }
+	.tri { width: 0; height: 0; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid #ff6fb5; top: 19%; left: 9%; }
+	.dot { width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 31%; left: 24%; }
+
+	/* 2. days */
+	.s-days { background: #5a2df0; }
+	.s-days .b1 { width: 300px; height: 300px; background: #ff6fb5; bottom: -120px; right: -80px; opacity: 0.6; }
+	.s-days .num { color: #ffd84d; }
+	.dots {
+		display: grid;
+		grid-template-columns: repeat(25, 1fr);
+		gap: 4px;
+		margin-top: 1.4rem;
+		max-width: 22rem;
+	}
+	.dots i {
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.16);
+	}
+	.dots i.lit { background: #ffd84d; }
+
+	/* 3. commits */
+	.s-commits { background: #1ed760; color: var(--ink); }
+	.chips { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.chip {
+		position: absolute;
+		bottom: -40px;
+		padding: 0.35rem 0.7rem;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.12);
+		font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: rgba(0, 0, 0, 0.6);
+		white-space: nowrap;
+	}
+	.s-commits .pair div { background: rgba(0, 0, 0, 0.1); }
+
+	/* 4. months */
+	.s-months { background: #10183a; }
+	.s-months .title { color: #ff6fb5; }
+	.months {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		align-items: end;
+		gap: 5px;
+		height: 13rem;
+		margin-top: 1.4rem;
+	}
+	.mcol {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		height: 100%;
+		gap: 4px;
+	}
+	.mbar {
+		width: 100%;
+		height: var(--h);
+		border-radius: 6px 6px 3px 3px;
+		background: rgba(255, 255, 255, 0.28);
+		transform-origin: bottom;
+	}
+	.mcol.peak .mbar { background: linear-gradient(#ff6fb5, #ff3d8b); box-shadow: 0 0 24px rgba(255, 111, 181, 0.6); }
+	.mval { font-size: 0.62rem; font-weight: 700; opacity: 0.8; font-variant-numeric: tabular-nums; }
+	.mcol.peak .mval { color: #ff6fb5; font-size: 0.8rem; opacity: 1; }
+	.mlab { font-size: 0.72rem; font-weight: 700; opacity: 0.7; }
+
+	/* 5. streak */
+	.s-streak { background: #ff6fb5; color: var(--ink); }
+	.heat {
+		display: grid;
+		grid-template-rows: repeat(7, 1fr);
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: 2px;
+		margin-top: 1.4rem;
+	}
+	.heat i { aspect-ratio: 1; border-radius: 2px; background: rgba(0, 0, 0, 0.1); }
+	.heat i.pad { background: transparent; }
+	.heat i.l1 { background: rgba(0, 0, 0, 0.28); }
+	.heat i.l2 { background: rgba(0, 0, 0, 0.45); }
+	.heat i.l3 { background: rgba(0, 0, 0, 0.65); }
+	.heat i.l4 { background: #0b0b0d; }
+	.heat i.run { background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
+	.heat-legend { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; opacity: 0.7; margin-top: 0.35rem; }
+
+	/* 6. busiest */
+	.s-busiest { background: #ffd84d; color: var(--ink); }
+	.phone {
+		position: absolute;
+		z-index: 1;
+		width: 46%;
+		right: -6%;
+		top: 14%;
+		fill: none;
+		stroke: rgba(0, 0, 0, 0.16);
+		stroke-width: 5;
+		stroke-linecap: round;
+		transform: rotate(12deg);
+	}
+	.slam { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+
+	/* 7. clock */
+	.s-clock { background: linear-gradient(160deg, #ff7a3d, #d9263f); }
+	.clock { width: 100%; max-width: 20rem; margin: 0.6rem auto 0; display: block; overflow: visible; }
+	.clock .face { fill: rgba(0, 0, 0, 0.16); }
+	.clock .hbar { fill: rgba(255, 255, 255, 0.55); }
+	.clock .hbar.night { fill: #2b1055; }
+	.clock .hbar.peak { fill: #ffd84d; filter: drop-shadow(0 0 8px rgba(255, 216, 77, 0.9)); }
+	.clock text { fill: #fff; font-size: 11px; font-weight: 700; opacity: 0.85; }
+	.clock .center { font-size: 22px; font-weight: 900; opacity: 1; }
+	.clock .center-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+	.s-clock .pair { margin-top: 0.8rem; }
+
+	/* 8. top */
+	.s-top { background: #0b0b0d; text-align: center; align-items: center; }
+	.s-top .tease { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; font-size: 1.6rem; letter-spacing: -0.02em; text-transform: none; font-weight: 800; }
+	/* Without JavaScript nothing plays the drumroll, so skip straight to it. */
+	:global(html:not(.js)) .s-top .tease { display: none; }
+	.reveal { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+	.top-logo { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(30, 215, 96, 0.45)); }
+	.s-top .name { font-size: clamp(3rem, 15vw, 4.2rem); color: #1ed760; }
+	.s-top .lede.strong { font-size: 1.15rem; max-width: 20rem; }
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.4rem;
+		margin: 0.8rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tags li {
+		padding: 0.35rem 0.7rem;
+		border-radius: 999px;
+		background: rgba(30, 215, 96, 0.14);
+		color: #b9f5cf;
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	.burst { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.burst :global(.bit) { position: absolute; left: 50%; top: 42%; width: 9px; height: 9px; border-radius: 2px; }
+
+	/* 9. top 5 */
+	.s-top5 { background: #0f2e22; }
+	.chart { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.95rem; }
+	.chart li { display: flex; gap: 0.9rem; align-items: center; }
+	.rank { width: 1.6rem; font-size: 1.8rem; font-weight: 900; letter-spacing: -0.04em; color: var(--c); text-align: center; }
+	.row-main { flex: 1; min-width: 0; }
+	.row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+	.row-top b { font-size: 1.1rem; font-weight: 800; }
+	.row-top span { font-size: 0.85rem; font-weight: 700; opacity: 0.8; font-variant-numeric: tabular-nums; }
+	.track { height: 8px; margin: 0.35rem 0 0.25rem; border-radius: 8px; background: rgba(255, 255, 255, 0.1); }
+	.fill { display: block; width: var(--w); height: 100%; border-radius: 8px; background: var(--c); transform-origin: left; }
+	.chart small { font-size: 0.75rem; opacity: 0.7; }
+
+	/* 10. chapters */
+	.s-chapters { background: #f1efe8; color: var(--ink); justify-content: flex-start; }
+	.tl-window {
+		position: relative;
+		flex: 1;
+		margin-top: 0.8rem;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent);
+		mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent);
+	}
+	.timeline { margin: 0; padding: 0.8rem 0 1.2rem; list-style: none; display: grid; gap: 0.75rem; }
+	.timeline li {
+		display: grid;
+		grid-template-columns: 3.6rem 1fr;
+		gap: 0.75rem;
+		align-items: start;
+		padding: 0.8rem 0.9rem;
+		border-radius: 16px;
+		background: #fff;
+		border-left: 6px solid var(--t);
+		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+	}
+	.when { font-size: 0.8rem; font-weight: 800; padding-top: 0.15rem; }
+	.timeline b { font-size: 1.05rem; font-weight: 800; }
+	.timeline p { margin: 0.15rem 0 0; font-size: 0.85rem; line-height: 1.35; opacity: 0.8; }
+
+	/* graduation */
+	.s-grad {
+		background: radial-gradient(120% 80% at 50% 0%, #1d2b6b, #0b1030 70%);
+		justify-content: flex-start;
+	}
+	.grad-title {
+		margin: 0.1rem 0 0.4rem;
+		font-size: clamp(3rem, 16vw, 4.4rem);
+		font-weight: 900;
+		line-height: 0.95;
+		letter-spacing: -0.055em;
+		background: linear-gradient(100deg, #ffd84d, #ffb347 60%, #ff7a3d);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.grad-title :global(.ch) { display: inline-block; background: inherit; -webkit-background-clip: text; background-clip: text; }
+	.s-grad .lede { font-size: 0.98rem; max-width: 21rem; }
+	.cap {
+		position: absolute;
+		z-index: 1;
+		top: 5.2rem;
+		right: 1.2rem;
+		width: 5.2rem;
+		transform: rotate(-12deg);
+	}
+	.cap-top { fill: #0b0b0d; stroke: #ffd84d; stroke-width: 2.5; }
+	.cap-base { fill: #15151a; stroke: #ffd84d; stroke-width: 2.5; }
+	.cap-tassel { stroke: #ffd84d; stroke-width: 3; stroke-linecap: round; }
+	.cap-knot { fill: #ffd84d; }
+	.polaroids {
+		position: relative;
+		flex: 1;
+		min-height: 16rem;
+		margin-top: 0.8rem;
+	}
+	.pol {
+		position: absolute;
+		margin: 0;
+		padding: 0.45rem 0.45rem 1.6rem;
+		width: 44%;
+		background: #f6f5f1;
+		border-radius: 4px;
+		box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+	}
+	.pol :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
+	.p1 { left: 0; top: 4%; transform: rotate(-9deg); }
+	.p2 { right: 0; top: 0; transform: rotate(8deg); }
+	.p3 { left: 6%; bottom: 0; transform: rotate(5deg); }
+	.hero-pol { left: 28%; top: 16%; width: 50%; z-index: 3; transform: rotate(-2deg); padding-bottom: 2rem; }
+	.hero-pol :global(img) { aspect-ratio: 1; }
+	.pol figcaption {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.35rem;
+		text-align: center;
+		font-family: var(--font-display, 'Inter Variable');
+		font-size: 0.95rem;
+		color: #222;
+	}
+	.grad-burst { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+	.inline-link { color: inherit; font-weight: 800; white-space: nowrap; }
+	.asof a { color: inherit; }
+
+	/* 11. languages */
+	.s-lang { background: #1c4fa0; }
+	.s-lang .name { font-size: clamp(3rem, 15vw, 4rem); margin: 0.1rem 0 0.6rem; }
+	.stack { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: rgba(0, 0, 0, 0.2); }
+	.stack span { width: var(--p); background: var(--c); transform-origin: left; }
+	.legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.7rem 0 0; padding: 0; list-style: none; font-size: 0.82rem; font-weight: 600; }
+	.legend i { display: inline-block; width: 9px; height: 9px; margin-right: 0.35rem; border-radius: 50%; background: var(--c); }
+	.legend b { opacity: 0.75; }
+	.gap { margin-top: 1.8rem; }
+	.words { margin: 0.5rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; }
+	.words li { font-size: calc(var(--s) * 2.6rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; }
+	.words small { font-size: 0.75rem; font-weight: 700; opacity: 0.7; margin-left: 0.2rem; letter-spacing: 0; }
+	.words li:first-child span { color: #ffd84d; }
+
+	/* 12. persona */
+	.s-persona { background: #2a0a4a; }
+	.s-persona .b1 { width: 320px; height: 320px; background: #b14bff; top: -80px; left: -120px; }
+	.s-persona .b2 { width: 260px; height: 260px; background: #ff7a3d; bottom: -80px; right: -100px; animation-delay: -5s; }
+	.persona-card {
+		margin: 0.8rem 0 1.2rem;
+		padding: 1.4rem 1.3rem;
+		border-radius: 24px;
+		background: linear-gradient(150deg, #ffd84d, #ff7a3d 55%, #ff3d8b);
+		color: var(--ink);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+		transform-origin: 50% 100%;
+	}
+	.badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--ink); color: #ffd84d; font-size: 0.7rem; font-weight: 800; }
+	.persona-name { margin: 0.6rem 0 0.5rem; font-size: clamp(2.2rem, 11vw, 3rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.045em; }
+	.persona-name :global(.ch) { display: inline-block; }
+	.persona-card p { margin: 0; font-size: 0.95rem; font-weight: 500; }
+
+	/* 13. summary */
+	.s-summary { background: #121214; align-items: center; gap: 1rem; justify-content: safe center; overflow-y: auto; }
+	.card {
+		width: 100%;
+		padding: 1.3rem;
+		border-radius: 24px;
+		background: linear-gradient(160deg, #1ed760, #13a84a);
+		color: var(--ink);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+	}
+	.card-head { display: flex; align-items: center; gap: 0.8rem; }
+	.card-avatar { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+	.card-kicker { margin: 0; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; }
+	.card-name { margin: 0; font-size: 1.3rem; font-weight: 900; letter-spacing: -0.03em; }
+	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 0.8rem; margin: 1.2rem 0 0; }
+	.grid div { margin: 0; }
+	.grid dt { font-size: 0.72rem; font-weight: 700; opacity: 0.7; }
+	.grid dd { margin: 0; font-size: 1.25rem; font-weight: 900; letter-spacing: -0.03em; }
+	.card-foot { margin: 1.1rem 0 0; font-size: 0.72rem; font-weight: 700; opacity: 0.7; }
+	.actions { display: flex; gap: 0.6rem; width: 100%; }
+	.btn {
+		flex: 1;
+		display: grid;
+		place-items: center;
+		min-height: 2.9rem;
+		padding: 0 0.8rem;
+		border: 0;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.12);
+		color: #fff;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 800;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.btn.primary { background: #fff; color: var(--ink); }
+	.asof { margin: 0; font-size: 0.72rem; opacity: 0.6; }
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	@media (max-height: 700px) {
+		.num { font-size: clamp(4.5rem, 24vw, 6.5rem); }
+		.months { height: 9rem; }
+		.clock { max-width: 15rem; }
+		.dots { gap: 3px; }
+		.lede.strong { font-size: 1.25rem; }
+	}
+
+	.desk-only { display: none; }
+
+	/* ---------- desktop: the story fills the screen ----------
+	   Words on the left, the chart or photos on the right. Slides marked
+	   .solo keep one wide column. Everything below only changes layout and
+	   size; the slides and their animations are the same as on a phone. */
+	@media (min-width: 1024px) and (min-height: 600px) {
+		.wrap { --side: max(4rem, calc((100vw - 1240px) / 2)); }
+		.stage {
+			width: 100vw;
+			height: 100dvh;
+			border-radius: 0;
+			box-shadow: none;
+		}
+		.ambient { display: none; }
+		.chrome { padding: 1.1rem var(--side) 0.6rem; }
+		.who-row { margin-top: 0.9rem; }
+		.mini-avatar { width: 40px; height: 40px; }
+		.who-name { font-size: 0.95rem; }
+		.icon-btn { width: 2.6rem; height: 2.6rem; }
+
+		.slide {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+			column-gap: clamp(3rem, 6vw, 6rem);
+			row-gap: 0.5rem;
+			align-content: center;
+			justify-content: stretch;
+			padding: 8rem var(--side) 4rem;
+		}
+		.slide > * { grid-column: 1; }
+		.slide > .vis {
+			grid-column: 2;
+			grid-row: 1 / span 12;
+			align-self: center;
+			margin-top: 0;
+		}
+		.slide.solo { grid-template-columns: minmax(0, 56rem); }
+
+		.desk-only { display: block; }
+		.kicker { font-size: 0.95rem; }
+		.lede { font-size: 1.3rem; max-width: 34rem; line-height: 1.45; }
+		.lede.strong { font-size: 2.4rem; }
+		.big-lede { font-size: 1.8rem; }
+		.title { font-size: clamp(3rem, 4.6vw, 4.6rem); margin: 0.3rem 0 0.6rem; }
+		.num { font-size: clamp(9rem, 15vw, 14rem); }
+		.foot { font-size: 1.05rem; }
+		.pair { max-width: 34rem; margin-top: 1.6rem; }
+		.pair b { font-size: 2.2rem; }
+		.pair div > span { font-size: 0.95rem; }
+
+		/* intro */
+		.s-intro .b1 { width: 520px; height: 520px; right: 6%; top: -120px; }
+		.s-intro .b2 { width: 460px; height: 460px; left: 4%; bottom: -60px; }
+		.s-intro .b3 { width: 380px; height: 380px; right: 22%; bottom: -120px; }
+		.year { font-size: clamp(12rem, 22vw, 20rem); }
+		.s-intro .lede { font-size: 2rem; max-width: 40rem; }
+		.ring { width: 170px; height: 170px; border-width: 18px; top: 18%; right: 14%; }
+		.square { width: 70px; height: 70px; top: 62%; right: 26%; }
+		.tri { border-left-width: 48px; border-right-width: 48px; border-bottom-width: 84px; top: 16%; left: auto; right: 34%; }
+		.dot { width: 30px; height: 30px; top: 74%; left: auto; right: 12%; }
+
+		/* days */
+		.dots { max-width: none; gap: 7px; }
+		.s-days .b1 { width: 620px; height: 620px; }
+
+		/* commits */
+		.s-commits .num { font-size: clamp(11rem, 19vw, 18rem); }
+		.s-commits .lede.strong { margin-top: 1.2rem; }
+		.chip { font-size: 1rem; padding: 0.5rem 1rem; }
+
+		/* months */
+		.months { height: min(60vh, 30rem); gap: 10px; }
+		.mval { font-size: 0.85rem; }
+		.mcol.peak .mval { font-size: 1.1rem; }
+		.mlab { font-size: 0.9rem; }
+
+		/* streak */
+		.s-streak { grid-template-columns: minmax(0, 1fr); }
+		.s-streak > .heat-wrap { grid-column: 1; grid-row: auto; margin-top: 2rem; }
+		.heat { gap: 4px; }
+		.heat-legend { font-size: 0.85rem; }
+
+		/* busiest */
+		.phone { width: 24rem; right: 10%; top: 16%; }
+		.slam { font-size: clamp(4rem, 6vw, 6rem); }
+
+		/* clock */
+		.clock { max-width: 34rem; margin: 0 auto; }
+
+		/* top */
+		.s-top { justify-items: center; }
+		.s-top .tease { font-size: 3rem; }
+		.top-logo { width: 150px; height: 150px; }
+		.s-top .name { font-size: clamp(6rem, 10vw, 9rem); }
+		.s-top .lede.strong { font-size: 1.8rem; max-width: 44rem; }
+		.tags { max-width: 52rem; gap: 0.6rem; }
+		.tags li { font-size: 1rem; padding: 0.5rem 1rem; }
+
+		/* top 5 */
+		.chart { gap: 1.6rem; }
+		.rank { width: 2.6rem; font-size: 3rem; }
+		.row-top b { font-size: 1.6rem; }
+		.row-top span { font-size: 1.1rem; }
+		.track { height: 12px; }
+		.chart small { font-size: 0.9rem; }
+
+		/* chapters */
+		.tl-window { height: min(72vh, 44rem); flex: none; margin-top: 0; }
+		.timeline li { padding: 1rem 1.2rem; grid-template-columns: 4.6rem 1fr; }
+		.when { font-size: 0.95rem; }
+		.timeline b { font-size: 1.25rem; }
+		.timeline p { font-size: 1rem; }
+
+		/* graduation */
+		.grad-title { font-size: min(6.4vw, 7.5rem); white-space: nowrap; }
+		.s-grad .lede { font-size: 1.3rem; max-width: 30rem; }
+		.cap { position: static; grid-column: 1; width: 6.5rem; margin-bottom: 0.6rem; }
+		.polaroids { height: min(72vh, 42rem); min-height: 0; flex: none; }
+		.pol { width: 40%; }
+		.hero-pol { width: 46%; left: 27%; top: 14%; }
+		.pol figcaption { font-size: 1.2rem; }
+
+		/* languages */
+		.s-lang .name { font-size: clamp(5rem, 8vw, 7.5rem); }
+		.stack { height: 26px; max-width: 34rem; }
+		.legend { font-size: 1rem; gap: 0.5rem 1.4rem; }
+		.lang-words .gap { margin-top: 0; }
+		.words li { font-size: calc(var(--s) * 5rem); }
+		.words small { font-size: 0.95rem; }
+
+		/* persona */
+		.s-persona .b1 { width: 620px; height: 620px; }
+		.s-persona .b2 { width: 520px; height: 520px; }
+		.persona-card { padding: 2.4rem 2.2rem; margin: 0; }
+		.persona-name { font-size: clamp(4rem, 6vw, 6rem); }
+		.persona-card p { font-size: 1.2rem; }
+		.badge { font-size: 0.85rem; }
+
+		/* summary */
+		.s-summary { justify-items: center; overflow-y: auto; }
+		.card { max-width: 46rem; padding: 2.2rem; }
+		.card-avatar { width: 80px; height: 80px; border-radius: 20px; }
+		.card-name { font-size: 2rem; }
+		.grid { grid-template-columns: repeat(4, 1fr); gap: 1.4rem 1rem; }
+		.grid dt { font-size: 0.85rem; }
+		.grid dd { font-size: 1.8rem; }
+		.actions { max-width: 46rem; }
+		.btn { min-height: 3.4rem; font-size: 1rem; }
+		.asof { font-size: 0.85rem; }
+	}
+</style>
+
+<script>
+	import { gsap } from 'gsap';
+	import { SplitText } from 'gsap/SplitText';
+
+	gsap.registerPlugin(SplitText);
+
+	const wrap = document.querySelector<HTMLElement>('[data-wrap]');
+	const stage = document.querySelector<HTMLElement>('[data-stage]');
+
+	if (wrap && stage) {
+		const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'));
+		// One progress bar per slide, and every slide labelled "n of total".
+		const barHost = stage.querySelector<HTMLElement>('[data-bars]');
+		slides.forEach((s, k) => {
+			s.setAttribute('aria-label', `Slide ${k + 1} of ${slides.length}`);
+			barHost?.appendChild(document.createElement('span')).appendChild(document.createElement('i'));
+		});
+		const bars = Array.from(stage.querySelectorAll<HTMLElement>('[data-bars] i'));
+		const live = stage.querySelector<HTMLElement>('[data-live]');
+		const pauseBtn = stage.querySelector<HTMLButtonElement>('[data-pause]');
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let current = 0;
+		let tl: gsap.core.Timeline | null = null;
+		let progress: gsap.core.Tween | null = null;
+		let paused = false;
+
+		const $ = <T extends Element = HTMLElement>(root: Element, sel: string) =>
+			Array.from(root.querySelectorAll<T>(sel) as NodeListOf<T>);
+
+		/** Count a number up from zero; the HTML already holds the final value. */
+		const counter = (el: HTMLElement, duration = 1.6) => {
+			// With reduced motion the HTML's final number simply stays put.
+			if (reduced) return gsap.to({}, { duration: 0 });
+			const to = Number(el.dataset.count);
+			const o = { v: 0 };
+			el.textContent = '0';
+			return gsap.to(o, {
+				v: to,
+				duration,
+				ease: 'power3.out',
+				onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-US')),
+			});
+		};
+
+		const ups = (s: HTMLElement) => $(s, '[data-up]');
+
+		/** Confetti that stays inside the stage. */
+		const confetti = (host: HTMLElement, count = 60) => {
+			if (reduced) return;
+			const colors = ['#1ed760', '#ff6fb5', '#ffd84d', '#8ab4ff', '#ff7a3d', '#ffffff'];
+			for (let k = 0; k < count; k++) {
+				const bit = document.createElement('i');
+				bit.className = 'bit';
+				bit.style.background = colors[k % colors.length];
+				host.appendChild(bit);
+				const a = Math.random() * Math.PI * 2;
+				const d = 120 + Math.random() * 220;
+				gsap.set(bit, { xPercent: -50, yPercent: -50, rotation: Math.random() * 360 });
+				gsap.to(bit, {
+					x: Math.cos(a) * d,
+					y: Math.sin(a) * d - 60,
+					rotation: '+=' + (Math.random() * 720 - 360),
+					duration: 1 + Math.random() * 0.5,
+					ease: 'power2.out',
+				});
+				gsap.to(bit, {
+					y: '+=380',
+					opacity: 0,
+					duration: 1.2,
+					delay: 0.4 + Math.random() * 0.3,
+					ease: 'power1.in',
+					onComplete: () => bit.remove(),
+				});
+			}
+		};
+
+		// Split the two headings that animate letter by letter once, up front.
+		const yearEl = stage.querySelector<HTMLElement>('[data-year]');
+		const yearSplit = yearEl ? new SplitText(yearEl, { type: 'chars', charsClass: 'ch' }) : null;
+		const gradEl = stage.querySelector<HTMLElement>('[data-gtitle]');
+		const gradSplit = gradEl ? new SplitText(gradEl, { type: 'chars', charsClass: 'ch' }) : null;
+		const pnameEl = stage.querySelector<HTMLElement>('[data-pname]');
+		const pnameSplit = pnameEl ? new SplitText(pnameEl, { type: 'chars,words', charsClass: 'ch' }) : null;
+
+		const builders: Record<string, (s: HTMLElement) => gsap.core.Timeline> = {
+			intro(s) {
+				const t = gsap.timeline();
+				t.fromTo($(s, '.sh'), { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.9, ease: 'back.out(2)', stagger: 0.1 }, 0);
+				t.fromTo(ups(s)[0], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 0.1);
+				if (yearSplit) {
+					t.fromTo(yearSplit.chars, { yPercent: 120, rotation: 12, opacity: 0 }, { yPercent: 0, rotation: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.8)', stagger: 0.09 }, 0.25);
+				}
+				t.fromTo(ups(s).slice(1), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.15 }, 0.9);
+				t.to($(s, '.sh'), { rotation: '+=40', y: -12, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1);
+				t.to(s.querySelector('[data-hint]'), { x: 6, duration: 0.5, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 1.6);
+				return t;
+			},
+			days(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12 }, 0);
+				const n = s.querySelector<HTMLElement>('[data-count]');
+				if (n) {
+					t.fromTo(n.parentElement!, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' }, 0.25);
+					t.add(counter(n, 2.2), 0.3);
+				}
+				t.fromTo($(s, '.dots i'), { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(3)', stagger: { each: 0.004 } }, 0.3);
+				t.fromTo($(s, '.dots i.lit'), { backgroundColor: 'rgba(255,255,255,0.16)' }, { backgroundColor: '#ffd84d', duration: 0.2, stagger: 0.006 }, 0.9);
+				return t;
+			},
+			commits(s) {
+				const t = gsap.timeline();
+				$(s, '.chip').forEach((chip, k) => {
+					t.fromTo(
+						chip,
+						{ left: `${5 + ((k * 37) % 80)}%`, y: 0, opacity: 0, rotation: gsap.utils.random(-15, 15) },
+						{ y: -(window.innerHeight * 1.1), opacity: 1, duration: gsap.utils.random(4, 7), ease: 'none' },
+						k * 0.35
+					);
+				});
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.18 }, 0);
+				const nums = $(s, '[data-count]');
+				nums.forEach((n, k) => t.add(counter(n, k === 0 ? 2.4 : 1.4), k === 0 ? 0.2 : 1.3));
+				t.fromTo(nums[0].parentElement!, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(2)' }, 0.15);
+				return t;
+			},
+			months(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.15 }, 0);
+				t.fromTo($(s, '.mbar'), { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.5);
+				t.fromTo($(s, '.mval'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08 }, 0.9);
+				t.to($(s, '.mcol.peak .mbar'), { scaleX: 1.15, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 2.2);
+				return t;
+			},
+			streak(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12 }, 0);
+				const n = s.querySelector<HTMLElement>('[data-count]');
+				if (n) {
+					t.fromTo(n.parentElement!, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' }, 0.15);
+					t.add(counter(n, 1.8), 0.2);
+				}
+				const cells = $(s, '.heat i');
+				// Fill a week (column of seven) at a time, left to right.
+				t.fromTo(cells, { scale: 0 }, { scale: 1, duration: 0.25, ease: 'back.out(2)', stagger: (k) => Math.floor(k / 7) * 0.025 }, 0.5);
+				t.fromTo($(s, '.heat i.run'), { backgroundColor: 'rgba(0,0,0,0.45)' }, { backgroundColor: '#ffffff', duration: 0.15, stagger: 0.05 }, 2);
+				return t;
+			},
+			busiest(s) {
+				const t = gsap.timeline();
+				const phone = s.querySelector<SVGElement>('[data-phone]');
+				if (phone) {
+					const paths = Array.from(phone.querySelectorAll<SVGGeometryElement>('rect, path'));
+					paths.forEach((p) => {
+						const len = p.getTotalLength();
+						t.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' }, 0.2);
+					});
+				}
+				t.fromTo(ups(s)[0], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+				t.fromTo(s.querySelector('[data-slam]'), { scale: 2.4, opacity: 0, rotation: -6 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.55, ease: 'power4.in' }, 0.3);
+				t.to(s, { x: 6, duration: 0.05, yoyo: true, repeat: 5, ease: 'none' }, 0.85);
+				const n = s.querySelector<HTMLElement>('[data-count]');
+				if (n) {
+					t.fromTo(n.parentElement!, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 1);
+					t.add(counter(n, 1.4), 1);
+				}
+				t.fromTo(ups(s).slice(1), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.2 }, 1.5);
+				return t;
+			},
+			clock(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.15 }, 0);
+				t.fromTo(s.querySelector('[data-clock]'), { rotation: -90, scale: 0.7, opacity: 0, transformOrigin: '50% 50%' }, { rotation: 0, scale: 1, opacity: 1, duration: 1, ease: 'power3.out' }, 0.2);
+				t.fromTo($(s, '.hbar'), { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.05 }, 0.6);
+				const n = s.querySelector<HTMLElement>('[data-count]');
+				if (n) t.add(counter(n, 1.2), 1.6);
+				return t;
+			},
+			top(s) {
+				const t = gsap.timeline();
+				const tease = s.querySelector('[data-tease]');
+				const reveal = s.querySelector<HTMLElement>('[data-reveal]');
+				t.fromTo(tease, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6 }, 0);
+				t.to(tease, { scale: 1.05, duration: 0.18, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 0.6);
+				t.to(tease, { opacity: 0, scale: 1.4, duration: 0.35, ease: 'power2.in' }, 1.9);
+				if (reveal) {
+					t.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.2);
+					t.fromTo(reveal.querySelector('.top-logo'), { scale: 0, rotation: -180 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(1.7)' }, 2.2);
+					t.fromTo(reveal.querySelector('.name'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 2.4);
+					t.call(() => confetti(s.querySelector<HTMLElement>('[data-burst]')!), [], 2.45);
+					t.fromTo(reveal.querySelector('.lede'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 2.8);
+					const n = reveal.querySelector<HTMLElement>('[data-count]');
+					if (n) t.add(counter(n, 1.4), 2.8);
+					t.fromTo($(reveal, '.tags li'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.5)', stagger: 0.12 }, 3.3);
+				}
+				return t;
+			},
+			top5(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.15 }, 0);
+				t.fromTo($(s, '.chart li'), { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.25 }, 0.4);
+				t.fromTo($(s, '.fill'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'power3.out', stagger: 0.25 }, 0.6);
+				return t;
+			},
+			chapters(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 0);
+				const list = s.querySelector<HTMLElement>('[data-timeline]');
+				const win = s.querySelector<HTMLElement>('.tl-window');
+				if (list && win) {
+					const items = $(list, 'li');
+					if (reduced) {
+						// Nothing scrolls by itself, so let the visitor scroll it.
+						win.style.overflowY = 'auto';
+					}
+					const STEP = 0.9;
+					items.forEach((item, k) => {
+						const at = 0.3 + k * STEP;
+						t.fromTo(item, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, at);
+						if (reduced) return;
+						// Once a card would fall below the window, slide the list
+						// up just enough to show it at the bottom.
+						const overflow = item.offsetTop + item.offsetHeight + 12 - win.clientHeight;
+						if (overflow > 0) {
+							t.to(list, { y: -overflow, duration: 0.5, ease: 'power2.out' }, at);
+						}
+					});
+					t.set(list, { y: 0 }, 0);
+				}
+				return t;
+			},
+			grad(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s)[0], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+				if (gradSplit) t.fromTo(gradSplit.chars, { yPercent: 110, opacity: 0, rotation: 8 }, { yPercent: 0, opacity: 1, rotation: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.06 }, 0.2);
+				t.fromTo(s.querySelector('[data-cap]'), { y: 260, rotation: -200, opacity: 0 }, { y: 0, rotation: -12, opacity: 1, duration: 1.1, ease: 'power3.out' }, 0.3);
+				t.to(s.querySelector('[data-cap]'), { y: -10, rotation: -4, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 1.4);
+				t.fromTo(ups(s).slice(1), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 0.9);
+				const pols = $(s, '.pol');
+				t.fromTo(pols, { y: 320, opacity: 0, rotation: (k) => [-30, 30, 20, -10][k] ?? 0 }, {
+					y: 0,
+					opacity: 1,
+					rotation: (k) => [-9, 8, 5, -2][k] ?? 0,
+					duration: 0.9,
+					ease: 'back.out(1.3)',
+					stagger: 0.25,
+				}, 1.2);
+				t.call(() => confetti(s.querySelector<HTMLElement>('[data-gburst]')!, 90), [], 2.3);
+				return t;
+			},
+			lang(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12 }, 0);
+				t.fromTo($(s, '.stack span'), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out', stagger: 0.2 }, 0.5);
+				t.fromTo($(s, '.words li'), { scale: 0, opacity: 0, rotation: () => gsap.utils.random(-20, 20) }, { scale: 1, opacity: 1, rotation: 0, duration: 0.5, ease: 'back.out(2)', stagger: 0.15 }, 1.6);
+				return t;
+			},
+			persona(s) {
+				const t = gsap.timeline();
+				t.fromTo(ups(s)[0], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+				t.fromTo(s.querySelector('[data-card]'), { rotationX: -80, opacity: 0, y: 60, transformPerspective: 800 }, { rotationX: 0, opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.3);
+				if (pnameSplit) t.fromTo(pnameSplit.chars, { opacity: 0, y: 30, scale: 0.4 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(3)', stagger: 0.04 }, 0.9);
+				t.fromTo(ups(s).slice(1), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 2.2);
+				const n = s.querySelector<HTMLElement>('[data-count]');
+				if (n) t.add(counter(n, 1.2), 2.3);
+				return t;
+			},
+			summary(s) {
+				const t = gsap.timeline();
+				t.fromTo(s.querySelector('[data-summary]'), { y: 80, opacity: 0, rotation: -4 }, { y: 0, opacity: 1, rotation: 0, duration: 0.8, ease: 'back.out(1.4)' }, 0);
+				t.fromTo($(s, '.grid > div'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 }, 0.5);
+				t.fromTo($(s, '.actions > *, .asof'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 }, 1.1);
+				t.call(() => {
+					const host = document.createElement('div');
+					host.className = 'burst';
+					host.style.cssText = 'position:absolute;inset:0;z-index:5;pointer-events:none';
+					s.appendChild(host);
+					confetti(host, 80);
+					setTimeout(() => host.remove(), 2500);
+				}, [], 0.6);
+				return t;
+			},
+		};
+
+		// Confetti bits need their look outside the scoped styles.
+		const style = document.createElement('style');
+		style.textContent = '.burst .bit{position:absolute;left:50%;top:42%;width:9px;height:9px;border-radius:2px;will-change:transform,opacity}';
+		document.head.appendChild(style);
+
+		const go = (n: number) => {
+			if (n < 0 || n >= slides.length) return;
+			tl?.kill();
+			progress?.kill();
+
+			slides.forEach((s, k) => {
+				const on = k === n;
+				s.classList.toggle('on', on);
+				s.setAttribute('aria-hidden', String(!on));
+				s.inert = !on;
+			});
+			current = n;
+			const slide = slides[n];
+			gsap.set(slide, { x: 0 });
+			wrap.style.setProperty('--tone', slide.dataset.tone ?? '#1ed760');
+			bars.forEach((b, k) => gsap.set(b, { scaleX: k < n ? 1 : 0 }));
+			if (live) live.textContent = slide.getAttribute('aria-label') ?? '';
+
+			const build = builders[slide.dataset.slide ?? ''];
+			tl = build ? build(slide) : gsap.timeline();
+			if (reduced) tl.progress(1).pause();
+
+			const dur = Number(slide.dataset.dur ?? 7);
+			if (dur > 0 && !reduced) {
+				progress = gsap.fromTo(bars[n], { scaleX: 0 }, { scaleX: 1, duration: dur, ease: 'none', onComplete: () => go(current + 1) });
+			} else {
+				gsap.set(bars[n], { scaleX: 1 });
+				progress = null;
+			}
+			if (paused) {
+				tl.pause();
+				progress?.pause();
+			}
+		};
+
+		const setPaused = (p: boolean) => {
+			paused = p;
+			wrap.classList.toggle('paused', p);
+			pauseBtn?.setAttribute('aria-label', p ? 'Play' : 'Pause');
+			if (p) {
+				tl?.pause();
+				progress?.pause();
+			} else {
+				if (!reduced) tl?.resume();
+				progress?.resume();
+			}
+		};
+
+		const next = () => go(current + 1);
+		const prev = () => go(current - 1);
+
+		// Tap left third = back, anywhere else = forward. Press and hold
+		// pauses; letting go resumes. A horizontal swipe also moves.
+		let downAt = 0;
+		let downX = 0;
+		let downY = 0;
+		let holdTimer: ReturnType<typeof setTimeout> | undefined;
+		let held = false;
+
+		stage.addEventListener('pointerdown', (e) => {
+			if ((e.target as HTMLElement).closest('a, button')) return;
+			// Keep getting the release even if the pointer leaves the stage
+			// while held, so a hold never leaves the story stuck on pause.
+			stage.setPointerCapture(e.pointerId);
+			downAt = performance.now();
+			downX = e.clientX;
+			downY = e.clientY;
+			held = false;
+			clearTimeout(holdTimer);
+			holdTimer = setTimeout(() => {
+				held = true;
+				if (!paused) {
+					tl?.pause();
+					progress?.pause();
+				}
+			}, 220);
+		});
+
+		stage.addEventListener('pointerup', (e) => {
+			if (!downAt) return;
+			clearTimeout(holdTimer);
+			const dx = e.clientX - downX;
+			const dy = e.clientY - downY;
+			downAt = 0;
+			if (held) {
+				held = false;
+				if (!paused) {
+					if (!reduced) tl?.resume();
+					progress?.resume();
+				}
+				return;
+			}
+			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+				return dx < 0 ? next() : prev();
+			}
+			const rect = stage.getBoundingClientRect();
+			if (e.clientX - rect.left < rect.width * 0.3) prev();
+			else next();
+		});
+
+		// A cancelled press, or capture lost without a release, ends the hold
+		// the same way. pointerup clears `held` first, so this is a no-op then.
+		const endHold = () => {
+			clearTimeout(holdTimer);
+			downAt = 0;
+			if (held && !paused) {
+				if (!reduced) tl?.resume();
+				progress?.resume();
+			}
+			held = false;
+		};
+		stage.addEventListener('pointercancel', endHold);
+		stage.addEventListener('lostpointercapture', endHold);
+
+		window.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight') next();
+			else if (e.key === 'ArrowLeft') prev();
+			else if (e.key === ' ' && !(e.target as HTMLElement).closest('button, a')) {
+				e.preventDefault();
+				setPaused(!paused);
+			} else if (e.key === 'Escape') window.location.href = '/';
+		});
+
+		pauseBtn?.addEventListener('click', () => setPaused(!paused));
+
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden && !paused) setPaused(true);
+		});
+
+		stage.querySelector('[data-replay]')?.addEventListener('click', () => {
+			setPaused(false);
+			go(0);
+		});
+
+		stage.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', async (e) => {
+			const btn = e.currentTarget as HTMLButtonElement;
+			const url = window.location.href.split('#')[0];
+			const data = { title: '2026 Wrapped — Abraham A. Sheriff', text: '1,015 commits, 179 days, one big year.', url };
+			try {
+				if (navigator.share) {
+					await navigator.share(data);
+				} else {
+					await navigator.clipboard.writeText(url);
+					btn.textContent = 'Link copied';
+					setTimeout(() => (btn.textContent = 'Share'), 2000);
+				}
+			} catch {
+				/* The visitor closed the share sheet. Nothing to do. */
+			}
+		});
+
+		go(0);
+	}
+</script>
