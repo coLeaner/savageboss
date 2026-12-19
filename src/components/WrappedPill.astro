@@ -1,0 +1,58 @@
+---
+// A small way in to the 2026 Wrapped story at /wrapped. It sits at the top
+// of the home page for the end of the year; delete it from index.astro once
+// the year is over.
+---
+
+<div class="wrapped-pill" data-anim="fade">
+	<a href="/wrapped">
+		<span class="spark" aria-hidden="true"></span>
+		<span>My 2026 Wrapped</span>
+		<span class="arrow" aria-hidden="true">→</span>
+	</a>
+</div>
+
+<style>
+	.wrapped-pill {
+		display: flex;
+		justify-content: center;
+		padding-top: clamp(1.25rem, 4vh, 2.25rem);
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.45rem 0.9rem 0.45rem 0.55rem;
+		border-radius: 999px;
+		background: linear-gradient(100deg, #1ed760, #ffd84d 50%, #ff6fb5);
+		color: #0b0b0d;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: 0 6px 20px rgba(30, 215, 96, 0.25);
+		transition: transform 0.25s ease, box-shadow 0.25s ease;
+	}
+	a:hover {
+		transform: translateY(-2px) rotate(-1deg);
+		box-shadow: 0 10px 26px rgba(255, 111, 181, 0.35);
+	}
+	.spark {
+		width: 1.1rem;
+		height: 1.1rem;
+		border-radius: 50%;
+		background: #0b0b0d;
+		position: relative;
+	}
+	.spark::after {
+		content: '';
+		position: absolute;
+		inset: 0.3rem;
+		border-radius: 50%;
+		background: #1ed760;
+		animation: beat 1.4s ease-in-out infinite;
+	}
+	@keyframes beat {
+		50% { transform: scale(1.5); opacity: 0.6; }
+	}
+	.arrow { font-size: 0.85rem; }
+</style>
