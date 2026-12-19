@@ -349,6 +349,13 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 		overflow: hidden;
 		user-select: none;
 		-webkit-user-select: none;
+		/* Press-and-hold pauses the story, so a long press must not open
+		   the phone's image or link menu instead. */
+		-webkit-touch-callout: none;
+	}
+	.wrap img {
+		pointer-events: none;
+		-webkit-user-drag: none;
 	}
 
 	.ambient {
@@ -868,6 +875,8 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 
 		/** Count a number up from zero; the HTML already holds the final value. */
 		const counter = (el: HTMLElement, duration = 1.6) => {
+			// With reduced motion the HTML's final number simply stays put.
+			if (reduced) return gsap.to({}, { duration: 0 });
 			const to = Number(el.dataset.count);
 			const o = { v: 0 };
 			el.textContent = '0';
@@ -883,6 +892,7 @@ const description = `${fmt(totals.commits)} commits, ${totals.activeDays} days, 
 
 		/** Confetti that stays inside the stage. */
 		const confetti = (host: HTMLElement, count = 60) => {
+			if (reduced) return;
 			const colors = ['#1ed760', '#ff6fb5', '#ffd84d', '#8ab4ff', '#ff7a3d', '#ffffff'];
 			for (let k = 0; k < count; k++) {
 				const bit = document.createElement('i');
